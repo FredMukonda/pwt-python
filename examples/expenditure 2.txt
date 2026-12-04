@@ -1,0 +1,4 @@
+import pwt
+print(pwt.__file__)      # should point into ...site-packages\pwt\, not your Documents folder
+print(pwt.__version__)   # 0.4.0
+pwt.plot("rgdpe", ["ZMB", "MWI", "TZA"], per_capita=True)

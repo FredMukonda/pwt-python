@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pwt-python"
-version = "0.4.0"
+version = "0.4.1"
 description = "The Penn World Table (PWT 11.0 and 10.0) as pandas DataFrames"
 readme = "README.md"
 license = { text = "MIT" }

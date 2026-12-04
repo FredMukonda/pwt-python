@@ -68,6 +68,30 @@ def _values(variable, countries, years, version, path, per_capita):
     return df
 
 
+def _place_end_labels(ax, ends, gap_px=13):
+    """Write labels at line ends, nudged apart vertically so they never overlap."""
+    if not ends:
+        return
+    ax.figure.canvas.draw()  # fix the axis limits before measuring
+    to_px, to_data = ax.transData, ax.transData.inverted()
+    items = sorted(((to_px.transform((x, y))[1], lab, x, y) for lab, x, y in ends))
+    placed = []
+    for py, lab, x, y in items:
+        if placed and py - placed[-1][0] < gap_px:
+            py = placed[-1][0] + gap_px
+        placed.append([py, lab, x, y])
+    # if the stack ran off the top, shift it back down
+    top = to_px.transform((0, ax.get_ylim()[1]))[1]
+    over = placed[-1][0] - top
+    if over > 0:
+        for p in placed:
+            p[0] -= over
+    for py, lab, x, y in placed:
+        dy = py - to_px.transform((x, y))[1]
+        ax.annotate(lab, (x, y), xytext=(7, dy * 72 / ax.figure.dpi),
+                    textcoords="offset points", va="center", fontsize=9, color=INK)
+
+
 def plot(
     variable: str,
     countries: Union[str, Sequence[str]],
@@ -109,14 +133,13 @@ def plot(
     if ax is None:
         _, ax = plt.subplots(figsize=(9, 5 + 0.35 * math.ceil(len(order) / 4)), dpi=110)
     _style(ax)
+    ends = []  # (label, x, y) for direct labels at the line ends
     for i, code in enumerate(order):
         s = wide[code].dropna()
         ax.plot(s.index.astype(int), s.values, color=SERIES[i], linewidth=2,
                 label=names.get(code, code), solid_capstyle="round")
-        if len(order) <= 4 and not s.empty:  # direct labels at the line ends
-            ax.annotate(names.get(code, code), (s.index[-1], s.values[-1]),
-                        xytext=(6, 0), textcoords="offset points",
-                        va="center", fontsize=9, color=INK)
+        if len(order) <= 4 and not s.empty:
+            ends.append((names.get(code, code), s.index[-1], s.values[-1]))
             ax.plot([s.index[-1]], [s.values[-1]], "o", ms=5, color=SERIES[i],
                     markeredgecolor="white", markeredgewidth=1.5)
 
@@ -127,20 +150,23 @@ def plot(
     ax.yaxis.set_major_formatter(plt.matplotlib.ticker.FuncFormatter(
         lambda v, _: f"{v:,.0f}" if abs(v) >= 100 else f"{v:,.2f}".rstrip("0").rstrip(".")))
     ax.margins(x=0.02)
+    first, last = int(wide.index.min()), int(wide.index.max())
     if len(order) <= 4:
-        ax.set_xlim(right=wide.index.max() + (wide.index.max() - wide.index.min()) * 0.12)
+        ax.set_xlim(right=last + (last - first) * 0.15)
+    ax.xaxis.set_major_locator(plt.matplotlib.ticker.MaxNLocator(integer=True, steps=[1, 2, 5, 10]))
+    ax.set_xticks([t for t in ax.get_xticks() if first - 1 <= t <= last])
 
     label = _label(variable, version, path, per_capita, index_to)
     rows = math.ceil(len(order) / 4) if len(order) >= 2 else 0
     ax.set_title(title or label, loc="left", fontsize=12, color=INK, pad=8 + 18 * rows, wrap=True)
-    ax.xaxis.set_major_locator(plt.matplotlib.ticker.MaxNLocator(integer=True, steps=[1, 2, 5, 10]))
     if len(order) >= 2:
         ax.legend(frameon=False, fontsize=9, labelcolor=INK_2, ncol=min(len(order), 4),
                   loc="lower left", bbox_to_anchor=(0, 1.0), borderaxespad=0.2,
                   handlelength=1.5)
-    src = "file" if path else f"Penn World Table {version}"
+    src = "Penn World Table" if path else f"Penn World Table {version}"
     ax.figure.text(0.01, 0.01, f"Source: {src} (www.ggdc.net/pwt)", fontsize=8, color=INK_2)
     ax.figure.tight_layout(rect=(0, 0.03, 1, 1))
+    _place_end_labels(ax, ends)  # after layout, so pixel spacing is final
     if save:
         ax.figure.savefig(save, bbox_inches="tight")
     return ax
@@ -191,7 +217,7 @@ def bar(
 
     label = _label(variable, version, path, per_capita, None)
     ax.set_title(title or f"{label}, {year}", loc="left", fontsize=12, color=INK, wrap=True)
-    src = "file" if path else f"Penn World Table {version}"
+    src = "Penn World Table" if path else f"Penn World Table {version}"
     ax.figure.text(0.01, 0.01, f"Source: {src} (www.ggdc.net/pwt)", fontsize=8, color=INK_2)
     ax.figure.tight_layout(rect=(0, 0.03, 1, 1))
     if save:
