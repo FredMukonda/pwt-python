@@ -1,0 +1,19 @@
+##############################################################
+# Expenditure - side real gdp at chained PPPs
+##############################################################
+import sys
+
+folder = r"C:\Users\NyuMb\Documents\PWT\pwt-python\pwt-python"
+sys.path.insert(0, folder)
+
+# drop any old copy held in memory
+for name in [m for m in sys.modules if m == "pwt" or m.startswith("pwt.")]:
+    del sys.modules[name]
+
+import pwt
+import matplotlib.pyplot as plt
+print(pwt.__version__)   # should now say 0.4.0
+
+pwt.plot("rgdpe", ["ZMB", "MWI", "TZA", "ZWE"], per_capita=True)
+pwt.bar("hc", 2023, countries=["ZMB", "MWI", "TZA", "ZWE", "MOZ"], highlight="ZMB")
+plt.show()

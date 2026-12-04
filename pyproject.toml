@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pwt-python"
+version = "0.4.0"
+description = "The Penn World Table (PWT 11.0 and 10.0) as pandas DataFrames"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = ["pandas>=1.5", "openpyxl>=3.0"]
+keywords = ["Penn World Table", "PWT", "economics", "growth", "productivity", "data"]
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.5"]
+test = ["pytest", "matplotlib"]
+
+[project.scripts]
+pwt = "pwt.__main__:main"
+
+[tool.setuptools]
+packages = ["pwt"]
+
+[tool.setuptools.package-data]
+pwt = ["data/*.csv.bz2"]

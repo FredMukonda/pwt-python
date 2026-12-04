@@ -1,0 +1,17 @@
+import sys
+sys.path.insert(0, r"C:\Users\NyuMb\Documents\PWT\pwt-python\pwt-python")
+import pwt
+import matplotlib.pyplot as plt
+import matplotlib.ticker as mt
+
+# 1. Labour share over time
+ax = pwt.plot("labsh", ["ZMB", "TZA", "KEN", "ZAF"], years=(1990, 2023),
+              title="Labour share of GDP")
+ax.yaxis.set_major_formatter(mt.PercentFormatter(1.0, decimals=0))
+
+# 2. Ranking in the latest year, Zambia highlighted
+ax = pwt.bar("labsh", 2023, countries=["ZMB", "TZA", "KEN", "ZAF", "ZWE", "MOZ", "BWA"],
+             highlight="ZMB", title="Labour share of GDP, 2023")
+ax.xaxis.set_major_formatter(mt.PercentFormatter(1.0, decimals=0))
+
+plt.show()
