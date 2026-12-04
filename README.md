@@ -12,14 +12,16 @@ as a pandas DataFrame. It picks up from the abandoned
 ## Install
 
 ```bash
-pip install git+https://github.com/FredMukonda/pwt-python.git
-pip install matplotlib            # optional, for charts
+pip install pwt-python            # or, with charts:  pip install "pwt-python[plot]"
 ```
+
+Latest development version straight from GitHub:
+`pip install git+https://github.com/FredMukonda/pwt-python.git`
 
 Then `import pwt` works from any folder, and the `pwt` command is available in the terminal
 (for example `pwt show ZMB --vars rgdpe pop`).
 
-To update later: `pip install --upgrade git+https://github.com/FredMukonda/pwt-python.git`
+To update later: `pip install --upgrade pwt-python`
 
 ## Run it from the folder (no install)
 

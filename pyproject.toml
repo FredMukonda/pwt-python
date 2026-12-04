@@ -1,16 +1,30 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "pwt-python"
 version = "0.4.1"
-description = "The Penn World Table (PWT 11.0 and 10.0) as pandas DataFrames"
+description = "The Penn World Table (PWT 11.0 and 10.0) as pandas DataFrames, with quick charts"
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Fred Mukonda" }]
 requires-python = ">=3.9"
 dependencies = ["pandas>=1.5", "openpyxl>=3.0"]
 keywords = ["Penn World Table", "PWT", "economics", "growth", "productivity", "data"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
+    "Topic :: Scientific/Engineering",
+]
+
+[project.urls]
+Homepage = "https://github.com/FredMukonda/pwt-python"
+Issues = "https://github.com/FredMukonda/pwt-python/issues"
+"PWT data" = "https://www.rug.nl/ggdc/productivity/pwt/"
 
 [project.optional-dependencies]
 plot = ["matplotlib>=3.5"]
